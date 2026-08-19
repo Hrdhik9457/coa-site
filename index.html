@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Computer Organization &amp; Architecture — Interactive Workbook</title>
+<style>
+:root{
+  --bg:#0d1117;
+  --panel:#131a24;
+  --panel2:#0f151d;
+  --line:#22303f;
+  --accent:#5ee6d0;
+  --accent2:#ff9f5a;
+  --text:#dbe4ec;
+  --muted:#7d8ea3;
+  --mono:'JetBrains Mono','Fira Code',Consolas,monospace;
+  --sans:'Inter','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);}
+body{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{
+  width:270px;min-width:270px;background:var(--panel2);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+#sidebar .brand{
+  padding:20px 18px 14px;border-bottom:1px solid var(--line);
+}
+#sidebar .brand .t1{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+#sidebar .brand .t2{font-size:16px;font-weight:700;margin-top:4px;line-height:1.3;}
+.module-group{border-bottom:1px solid var(--line);}
+.module-head{
+  padding:14px 18px 8px;font-family:var(--mono);font-size:11px;
+  letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.module-head .badge{
+  background:var(--panel);border:1px solid var(--line);border-radius:3px;
+  padding:1px 6px;font-size:10px;color:var(--accent2);
+}
+.nav-item{
+  display:block;padding:9px 18px 9px 26px;cursor:pointer;
+  color:var(--muted);font-size:13.5px;border-left:2px solid transparent;
+  transition:.15s;
+}
+.nav-item:hover{color:var(--text);background:rgba(94,230,208,0.05);}
+.nav-item.active{
+  color:var(--accent);border-left:2px solid var(--accent);
+  background:rgba(94,230,208,0.08);font-weight:600;
+}
+.nav-item.disabled{opacity:.35;cursor:default;}
+.nav-item.disabled:hover{background:none;color:var(--muted);}
+
+/* MAIN */
+#main{flex:1;overflow-y:auto;position:relative;}
+.page{display:none;padding:38px 48px 80px;max-width:980px;}
+.page.active{display:block;}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+h1{font-size:28px;margin:0 0 14px;line-height:1.25;}
+.prompt-box{
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent2);
+  padding:14px 18px;border-radius:4px;font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:22px 24px;margin-bottom:22px;
+}
+.card h3{margin-top:0;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-family:var(--mono);}
+label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px;font-family:var(--mono);}
+input[type=text],input[type=number],select{
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  padding:8px 10px;border-radius:5px;font-family:var(--mono);font-size:14px;width:100%;
+}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+.row > div{flex:1;min-width:120px;}
+button.run{
+  background:var(--accent);color:#04140f;border:none;font-weight:700;
+  padding:10px 20px;border-radius:6px;cursor:pointer;font-size:13.5px;
+  font-family:var(--mono);letter-spacing:.5px;
+}
+button.run:hover{background:#7ff0dd;}
+button.secondary{
+  background:transparent;border:1px solid var(--line);color:var(--text);
+  padding:9px 16px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:13px;
+}
+button.secondary:hover{border-color:var(--accent);color:var(--accent);}
+.output{
+  font-family:var(--mono);font-size:13px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:6px;padding:14px 16px;
+  white-space:pre-wrap;margin-top:14px;line-height:1.75;color:#b8e6d8;
+  max-height:420px;overflow-y:auto;
+}
+.reg-grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.reg{
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  padding:8px 14px;font-family:var(--mono);text-align:center;min-width:80px;
+}
+.reg .k{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.reg .v{font-size:15px;color:var(--accent);font-weight:700;margin-top:2px;}
+.flag{display:inline-block;padding:4px 10px;border-radius:4px;margin:3px 4px 3px 0;font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);}
+.flag.on{background:rgba(94,230,208,.15);border-color:var(--accent);color:var(--accent);}
+.flag.off{color:var(--muted);}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12.5px;margin-top:10px;}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:center;}
+th{background:var(--panel2);color:var(--accent);font-weight:600;}
+.gate-svg-wrap{overflow-x:auto;}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6;}
+.pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:11px;font-family:var(--mono);color:var(--accent2);margin-left:8px;}
+.stall{background:rgba(255,159,90,.18)!important;color:var(--accent2)!important;}
+.placeholder{
+  border:1px dashed var(--line);border-radius:8px;padding:60px 24px;text-align:center;color:var(--muted);
+}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#24303f;border-radius:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="brand">
+    <div class="t1">CS T315</div>
+    <div class="t2">Computer Org &amp; Architecture<br>Interactive Workbook</div>
+  </div>
+
+  <div class="module-group">
+    <div class="module-head">Module I <span class="badge">7/7 done</span></div>
+    <div class="nav-item" data-page="m1q1">Q1 · Add Two Integers</div>
+    <div class="nav-item" data-page="m1q2">Q2 · Largest of Three</div>
+    <div class="nav-item" data-page="m1q3">Q3 · Factorial (Loop)</div>
+    <div class="nav-item" data-page="m1q4">Q4 · Fetch-Decode-Execute Sim</div>
+    <div class="nav-item" data-page="m1q5">Q5 · CPU Performance Calculator</div>
+    <div class="nav-item" data-page="m1q6">Q6 · Effective Address Calculator</div>
+    <div class="nav-item" data-page="m1q7">Q7 · Reverse Array (MIPS)</div>
+  </div>
+
+  <div class="module-group">
+    <div class="module-head">Module II <span class="badge">7/7 done</span></div>
+    <div class="nav-item" data-page="q1">Q1 · Instruction Cycle Sim</div>
+    <div class="nav-item" data-page="q2">Q2 · 4-bit Ripple-Carry Adder</div>
+    <div class="nav-item" data-page="q3">Q3 · 4-bit ALU</div>
+    <div class="nav-item" data-page="q4">Q4 · Microprogrammed CU</div>
+    <div class="nav-item" data-page="q5">Q5 · 5-Stage Pipeline</div>
+    <div class="nav-item" data-page="q6">Q6 · RAW Hazard Detect</div>
+    <div class="nav-item" data-page="q7">Q7 · Instruction Scheduler</div>
+  </div>
+
+  <div class="module-group">
+    <div class="module-head">Module III <span class="badge">soon</span></div>
+    <div class="nav-item disabled">Coming later</div>
+  </div>
+</div>
+
+<div id="main">
+
+  <!-- M1 Q1 -->
+  <div class="page" id="page-m1q1">
+    <div class="eyebrow">Module I — Programming Question 1</div>
+    <h1>Add Two Integers (MIPS Assembly)</h1>
+    <div class="prompt-box">Using MARS or SPIM, write and run a MIPS assembly program that reads two integers, adds them, and displays the result.</div>
+
+    <div class="card">
+      <h3>MIPS assembly source</h3>
+      <pre class="output" id="m1q1-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it (simulated console input)</h3>
+      <div class="row">
+        <div><label>First integer</label><input type="number" id="m1q1-a" value="7"></div>
+        <div><label>Second integer</label><input type="number" id="m1q1-b" value="5"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q1()">▶ RUN</button></div>
+      </div>
+      <div class="reg-grid" id="m1q1-regs"></div>
+      <div class="output" id="m1q1-out">Click RUN to simulate console I/O and register values ($t0, $t1, $t2) as MARS would show them.</div>
+    </div>
+  </div>
+
+  <!-- M1 Q2 -->
+  <div class="page" id="page-m1q2">
+    <div class="eyebrow">Module I — Programming Question 2</div>
+    <h1>Largest of Three ($s0, $s1, $s2 → $s3)</h1>
+    <div class="prompt-box">Write a MIPS assembly program to find the largest of three numbers stored in registers $s0, $s1, $s2, and store the result in $s3.</div>
+
+    <div class="card">
+      <h3>MIPS assembly source</h3>
+      <pre class="output" id="m1q2-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div><label>$s0</label><input type="number" id="m1q2-s0" value="12"></div>
+        <div><label>$s1</label><input type="number" id="m1q2-s1" value="45"></div>
+        <div><label>$s2</label><input type="number" id="m1q2-s2" value="30"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q2()">▶ RUN</button></div>
+      </div>
+      <div class="reg-grid" id="m1q2-regs"></div>
+      <div class="output" id="m1q2-out">Click RUN to trace the slt/beq comparisons and see $s3 update.</div>
+    </div>
+  </div>
+
+  <!-- M1 Q3 -->
+  <div class="page" id="page-m1q3">
+    <div class="eyebrow">Module I — Programming Question 3</div>
+    <h1>Factorial of n (Loop, not Recursion)</h1>
+    <div class="prompt-box">Write a MIPS assembly program that computes the factorial of a number n (n stored in $s0) using a loop, not recursion.</div>
+
+    <div class="card">
+      <h3>MIPS assembly source</h3>
+      <pre class="output" id="m1q3-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div><label>n ($s0)</label><input type="number" id="m1q3-n" value="5" min="0" max="12"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q3()">▶ RUN</button></div>
+      </div>
+      <div class="reg-grid" id="m1q3-regs"></div>
+      <div class="output" id="m1q3-out">Click RUN to trace the loop: $t0 (product), $t1 (counter).</div>
+    </div>
+  </div>
+
+  <!-- M1 Q4 -->
+  <div class="page" id="page-m1q4">
+    <div class="eyebrow">Module I — Programming Question 4</div>
+    <h1>Fetch-Decode-Execute Cycle Simulator (C-style)</h1>
+    <div class="prompt-box">Write a C program that simulates the fetch-decode-execute cycle: represent memory as an array, PC/IR/MAR/MBR as variables, and print the value of each register after every cycle for a small hand-crafted instruction set (opcodes for LOAD, ADD, STORE, HALT).</div>
+
+    <div class="card">
+      <h3>C source</h3>
+      <pre class="output" id="m1q4-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it (in-browser simulation of the C program's behavior)</h3>
+      <div class="note">Program is hard-coded (matching the C source): <b>0:LOAD 5</b>, <b>1:ADD 6</b>, <b>2:STORE 7</b>, <b>3:HALT</b>, with memory cells M[5]=20, M[6]=15. Edit M[5]/M[6] below and run to see PC/IR/MAR/MBR/AC printed after every cycle.</div>
+      <div class="row">
+        <div><label>M[5] (operand for LOAD)</label><input type="number" id="m1q4-m5" value="20"></div>
+        <div><label>M[6] (operand for ADD)</label><input type="number" id="m1q4-m6" value="15"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q4()">▶ RUN CYCLE SIM</button></div>
+      </div>
+      <div class="reg-grid" id="m1q4-regs"></div>
+      <div class="output" id="m1q4-out">Click RUN CYCLE SIM to step through fetch/decode/execute for each instruction.</div>
+    </div>
+  </div>
+
+  <!-- M1 Q5 -->
+  <div class="page" id="page-m1q5">
+    <div class="eyebrow">Module I — Programming Question 5</div>
+    <h1>CPU Performance Calculator</h1>
+    <div class="prompt-box">Write a program (in any language) that takes a CPU's Instruction Count, CPI, and Clock Rate as input, and outputs the CPU execution time and MIPS rating, using the performance equation studied in Section 3.</div>
+
+    <div class="card">
+      <h3>Reference source (Python)</h3>
+      <pre class="output" id="m1q5-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div><label>Instruction Count (IC)</label><input type="number" id="m1q5-ic" value="200000000"></div>
+        <div><label>CPI (cycles/instr)</label><input type="number" id="m1q5-cpi" value="1.5" step="0.01"></div>
+        <div><label>Clock Rate (Hz)</label><input type="number" id="m1q5-clk" value="2500000000"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q5()">▶ COMPUTE</button></div>
+      </div>
+      <div class="reg-grid" id="m1q5-regs"></div>
+      <div class="output" id="m1q5-out">Click COMPUTE to see CPU time = (IC × CPI) / Clock Rate and MIPS = Clock Rate / (CPI × 10⁶).</div>
+    </div>
+  </div>
+
+  <!-- M1 Q6 -->
+  <div class="page" id="page-m1q6">
+    <div class="eyebrow">Module I — Programming Question 6</div>
+    <h1>Effective Address Calculator</h1>
+    <div class="prompt-box">Write a program that computes the effective address for a given addressing mode (immediate, direct, indirect, register indirect, indexed) based on user-supplied register/memory contents — automating the calculations done by hand in Section 7.</div>
+
+    <div class="card">
+      <h3>Reference source (Python)</h3>
+      <pre class="output" id="m1q6-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div>
+          <label>Addressing mode</label>
+          <select id="m1q6-mode">
+            <option value="immediate">Immediate</option>
+            <option value="direct">Direct</option>
+            <option value="indirect">Indirect</option>
+            <option value="register_indirect">Register Indirect</option>
+            <option value="indexed" selected>Indexed</option>
+          </select>
+        </div>
+        <div><label>Operand (immediate / address / base)</label><input type="number" id="m1q6-operand" value="1000"></div>
+        <div id="m1q6-regwrap"><label>Register value (R1)</label><input type="number" id="m1q6-regval" value="4"></div>
+        <div id="m1q6-idxwrap"><label>Index register value</label><input type="number" id="m1q6-idxval" value="4"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runM1Q6()">▶ COMPUTE EA</button></div>
+      </div>
+      <div class="note">Demo memory bank: addresses 1000/1004/1008/1012 hold 40/41/42/43. Address 200 holds pointer value 1004 (use it to try Indirect mode).</div>
+      <div class="reg-grid" id="m1q6-regs"></div>
+      <div class="output" id="m1q6-out">Choose a mode and values, then click COMPUTE EA.</div>
+    </div>
+  </div>
+
+  <!-- M1 Q7 -->
+  <div class="page" id="page-m1q7">
+    <div class="eyebrow">Module I — Programming Question 7</div>
+    <h1>Reverse a 5-Element Array (Indexed/Register-Indirect Addressing)</h1>
+    <div class="prompt-box">Write a MIPS assembly program to reverse the elements of an array of 5 integers stored in memory, using indexed/register-indirect addressing (i.e., using a loop and offset addressing, not by hardcoding each element).</div>
+
+    <div class="card">
+      <h3>MIPS assembly source</h3>
+      <pre class="output" id="m1q7-code" style="white-space:pre;overflow-x:auto;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Try it — step through the swap loop</h3>
+      <div class="note">Two pointers, <b>$t0</b> (left) and <b>$t2</b> (right), walk inward. Each step is <code>lw $t3,0($t0)</code> / <code>lw $t4,0($t2)</code> / swap back with <code>sw</code> — pure indexed addressing, no element hardcoded.</div>
+      <div class="gate-svg-wrap" id="m1q7-arr"></div>
+      <div class="reg-grid" id="m1q7-regs"></div>
+      <div class="row" style="margin-top:12px;">
+        <div style="align-self:flex-end;"><button class="run" onclick="stepM1Q7()">▶ STEP</button></div>
+        <div style="align-self:flex-end;"><button class="secondary" onclick="resetM1Q7()">Reset</button></div>
+      </div>
+      <div class="output" id="m1q7-out">Press STEP to begin — this mirrors the $t0 / $t2 pointer walk in the source above.</div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="page" id="page-q1">
+    <div class="eyebrow">Module II — Programming Question 1</div>
+    <h1>Instruction Cycle Simulator</h1>
+    <div class="prompt-box">Simulate the complete instruction cycle (Fetch → Indirect → Execute → Interrupt) for a small hypothetical instruction set. Memory is an array; PC/IR/MAR/MBR are registers whose value is printed after every micro-step.</div>
+
+    <div class="card">
+      <h3>Setup</h3>
+      <div class="note">Instruction format: <b>OPCODE ADDR</b>, with optional <b>I</b> flag for indirect addressing. Opcodes: <span style="color:var(--accent)">LOAD, ADD, STORE, HALT</span>. Memory is a 16-cell array (indices 0–15). Edit the program and memory below, then run.</div>
+      <div class="row">
+        <div style="flex:2">
+          <label>PROGRAM (one instruction per line, loaded starting at PC=0)</label>
+          <textarea id="q1-prog" rows="6" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:5px;padding:8px;">LOAD 6
+ADD 7 I
+STORE 8
+HALT</textarea>
+        </div>
+        <div style="flex:1">
+          <label>MEMORY (addr:value, one per line — used for data/indirect cells)</label>
+          <textarea id="q1-mem" rows="6" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:5px;padding:8px;">6:25
+7:9
+9:5</textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Trigger interrupt after cycle #</label><input type="number" id="q1-int" value="0" min="0"></div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ1()">▶ RUN INSTRUCTION CYCLE</button></div>
+      </div>
+      <div class="reg-grid" id="q1-regs"></div>
+      <div class="output" id="q1-out">Click RUN to step through Fetch → (Indirect) → Execute for each instruction, micro-step by micro-step.</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="page" id="page-q2">
+    <div class="eyebrow">Module II — Programming Question 2</div>
+    <h1>4-bit Ripple-Carry Adder (Full Adders)</h1>
+    <div class="prompt-box">Build a 4-bit ripple-carry adder from Full Adder circuits (Logisim-style) and verify it against the truth table.</div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div><label>A (4-bit)</label><input type="text" id="q2-a" value="0110" maxlength="4"></div>
+        <div><label>B (4-bit)</label><input type="text" id="q2-b" value="0101" maxlength="4"></div>
+        <div><label>Carry-in (C0)</label>
+          <select id="q2-cin"><option value="0">0</option><option value="1">1</option></select>
+        </div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ2()">▶ COMPUTE</button></div>
+      </div>
+      <div class="gate-svg-wrap" id="q2-svg"></div>
+      <div class="output" id="q2-out"></div>
+    </div>
+
+    <div class="card">
+      <h3>Full verification against truth table</h3>
+      <div class="note">Runs all 16×16×2 = 512 combinations of A, B, Cin through the ripple-carry logic and checks against real binary addition.</div>
+      <button class="secondary" onclick="verifyQ2()">Run full truth-table verification</button>
+      <div class="output" id="q2-verify"></div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="page" id="page-q3">
+    <div class="eyebrow">Module II — Programming Question 3</div>
+    <h1>4-bit ALU Simulator</h1>
+    <div class="prompt-box">Given two 4-bit operands and a 2-bit op-select code (00=AND, 01=OR, 10=ADD, 11=SUB), compute the result and the Carry, Zero, Sign, and Overflow flags.</div>
+
+    <div class="card">
+      <h3>Try it</h3>
+      <div class="row">
+        <div><label>Operand A (4-bit)</label><input type="text" id="q3-a" value="0111" maxlength="4"></div>
+        <div><label>Operand B (4-bit)</label><input type="text" id="q3-b" value="0001" maxlength="4"></div>
+        <div><label>Operation</label>
+          <select id="q3-op">
+            <option value="00">00 · AND</option>
+            <option value="01">01 · OR</option>
+            <option value="10" selected>10 · ADD</option>
+            <option value="11">11 · SUB</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ3()">▶ EXECUTE</button></div>
+      </div>
+      <div id="q3-flags"></div>
+      <div class="output" id="q3-out"></div>
+    </div>
+
+    <div class="card">
+      <h3>Quick sweep</h3>
+      <div class="note">Runs A=0111, B=0001 through all four operations back to back, for a fast sanity check.</div>
+      <button class="secondary" onclick="sweepQ3()">Run all 4 ops</button>
+      <div class="output" id="q3-sweep"></div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="page" id="page-q4">
+    <div class="eyebrow">Module II — Programming Question 4</div>
+    <h1>Microprogrammed Control Unit</h1>
+    <div class="prompt-box">Represent the Control Memory as an array of microinstructions (each a set of control-signal bits), and "execute" a microprogram for a simple ADD instruction — printing the control signals asserted at every step.</div>
+
+    <div class="card">
+      <h3>Control Memory (editable microcode ROM)</h3>
+      <div class="note">Format per line: <b>LABEL: signal1,signal2,... | description</b>. F0–F2 are the shared fetch microinstructions; E0–E5 execute a memory-operand ADD into the accumulator (AC ← AC + M[addr]).</div>
+      <textarea id="q4-ucode" rows="9" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:12.5px;border-radius:5px;padding:8px;"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ4()">▶ RUN MICROPROGRAM</button></div>
+        <div style="align-self:flex-end;"><button class="secondary" onclick="q4Default()">Reset to default</button></div>
+      </div>
+      <div class="note" style="margin-top:14px;">Live control-signal bus (last asserted set):</div>
+      <div class="reg-grid" id="q4-signals-live"></div>
+      <div class="output" id="q4-out">Click RUN MICROPROGRAM to step through the control memory.</div>
+    </div>
+
+    <div class="card">
+      <h3>Control Memory contents</h3>
+      <div id="q4-cm-table" class="note">Run the microprogram to render the ROM as a table.</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="page" id="page-q5">
+    <div class="eyebrow">Module II — Programming Question 5</div>
+    <h1>5-Stage Pipeline Timing Diagram</h1>
+    <div class="prompt-box">Simulate a 5-stage pipeline (IF · ID · EX · MEM · WB) for a sequence of N instructions, without hazard handling, and print a timing diagram of which instruction is in which stage each cycle — like Figure 7.1.</div>
+
+    <div class="card">
+      <h3>Instruction sequence</h3>
+      <div class="note">One instruction per line, any mnemonic/format — this simulator only cares about ordering, not operands.</div>
+      <textarea id="q5-prog" rows="6" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:5px;padding:8px;"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ5()">▶ RUN PIPELINE</button></div>
+        <div style="align-self:flex-end;"><button class="secondary" onclick="q5LoadDefault()">Reset to default</button></div>
+      </div>
+      <div class="gate-svg-wrap" id="q5-table"></div>
+      <div class="output" id="q5-out">Click RUN PIPELINE to generate the timing diagram.</div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="page" id="page-q6">
+    <div class="eyebrow">Module II — Programming Question 6</div>
+    <h1>RAW Hazard Detection &amp; Stall Insertion</h1>
+    <div class="prompt-box">Extend the pipeline simulator to DETECT a Read-After-Write data hazard between consecutive instructions — check if a source register matches an earlier, still-in-flight instruction's destination register — and insert the correct number of stall cycles.</div>
+
+    <div class="card">
+      <h3>Instruction sequence</h3>
+      <div class="note">Format: <b>OP DEST, SRC1, SRC2</b> (e.g. <span style="color:var(--accent)">ADD R1, R2, R3</span> means R1 ← R2 + R3). STORE/CMP/branch-like ops are treated as read-only (no destination). No forwarding is assumed — a dependent instruction's ID stage stalls until the producer's WB stage has completed.</div>
+      <textarea id="q6-prog" rows="6" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:5px;padding:8px;"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ6()">▶ DETECT &amp; RUN</button></div>
+        <div style="align-self:flex-end;"><button class="secondary" onclick="q6LoadDefault()">Reset to default</button></div>
+      </div>
+      <div class="gate-svg-wrap" id="q6-table"></div>
+      <div class="output" id="q6-out">Click DETECT &amp; RUN to find RAW hazards and generate the stalled timing diagram.</div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="page" id="page-q7">
+    <div class="eyebrow">Module II — Programming Question 7</div>
+    <h1>Simplified Compiler Instruction Scheduler</h1>
+    <div class="prompt-box">Given a sequence of instructions with two operand-register fields and one destination-register field, automatically reorder INDEPENDENT instructions (where possible) to reduce data-hazard stalls — a simplified compiler instruction scheduler.</div>
+
+    <div class="card">
+      <h3>Instruction sequence</h3>
+      <div class="note">Same format as Q6: <b>OP DEST, SRC1, SRC2</b>. The scheduler builds RAW / WAW / WAR dependence edges from program order, then greedily reorders instructions to fill stall slots — never violating a dependence, so program meaning is preserved.</div>
+      <textarea id="q7-prog" rows="6" style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:13px;border-radius:5px;padding:8px;"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <div style="align-self:flex-end;"><button class="run" onclick="runQ7()">▶ SCHEDULE</button></div>
+        <div style="align-self:flex-end;"><button class="secondary" onclick="q7LoadDefault()">Reset to default</button></div>
+      </div>
+      <div class="gate-svg-wrap" id="q7-tables"></div>
+      <div class="output" id="q7-out">Click SCHEDULE to compare original vs. reordered timing.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app_nav.js"></script>
+<script src="m1q1.js"></script>
+<script src="m1q2.js"></script>
+<script src="m1q3.js"></script>
+<script src="m1q4.js"></script>
+<script src="m1q5.js"></script>
+<script src="m1q6.js"></script>
+<script src="m1q7.js"></script>
+<script src="q1.js"></script>
+<script src="q2.js"></script>
+<script src="q3.js"></script>
+<script src="q4.js"></script>
+<script src="q5.js"></script>
+<script src="q6.js"></script>
+<script src="q7.js"></script>
+</body>
+</html>
